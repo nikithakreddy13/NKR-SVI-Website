@@ -198,6 +198,24 @@
     }
     .form-success.show { display: block; }
     .form-success svg { margin: 0 auto 16px; }
+
+    /* Error and warning messages */
+    .form-error, .form-warning {
+      display: none;
+      font-family: 'Outfit', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .form-error { margin-top: 32px; background: #fdf3f2; border: 1px solid rgba(192,57,43,0.25); color: #8c2b20; }
+    .form-error:focus { outline: 2px solid rgba(192,57,43,0.4); outline-offset: 2px; }
+    .form-warning { margin: 24px auto 0; max-width: 28rem; text-align: left; background: #fdf8ec; border: 1px solid rgba(176,125,20,0.3); color: #6b4c0e; }
+    .form-error.show, .form-warning.show { display: block; }
+    .form-error p + p, .form-warning p + p { margin-top: 6px; }
+    .form-warning ul { margin: 6px 0; padding-left: 20px; list-style: disc; font-weight: 500; }
+    .file-note { font-family: 'Outfit', system-ui, sans-serif; font-size: 13px; line-height: 1.5; color: #8c2b20; margin-top: 8px; }
+    .file-note:empty { display: none; }
   </style>
 
   <!-- Schema: MedicalClinic -->
@@ -536,7 +554,7 @@
                 <div>
                   <label for="file-upload" class="form-label">Medical Records <span class="font-normal text-navy/30">(optional)</span></label>
                   <label for="file-upload" class="upload-zone">
-                    <input type="file" id="file-upload" name="medical_records" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.tiff,.bmp" class="sr-only">
+                    <input type="file" id="file-upload" name="medical_records" multiple class="sr-only">
                     <div class="flex flex-col items-center gap-2 py-4">
                       <svg class="w-7 h-7 text-navy/20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13"/></svg>
                       <p class="font-body text-navy/50 text-[14px]"><span class="text-teal font-medium">Click to upload</span> or drag files here</p>
@@ -588,6 +606,8 @@
 
           </div>
 
+          <div id="form-error" class="form-error" role="alert" tabindex="-1"></div>
+
           <!-- Submit -->
           <div class="mt-10 pt-8 border-t border-navy/[0.06] flex flex-col sm:flex-row items-center justify-between gap-6">
             <p class="font-body text-navy/30 text-[13px]" style="font-weight: 300;">
@@ -610,6 +630,8 @@
           <p class="font-body text-ink/60 text-[16px] leading-[1.7] max-w-md mx-auto" style="font-weight: 300;">
             Thank you. Our team will reach out to your patient within one business day to schedule their consultation.
           </p>
+          <p id="success-ref" class="font-body text-navy/50 text-[14px] mt-4"></p>
+          <div id="success-files" class="form-warning" role="alert"></div>
           <p class="font-body text-navy/30 text-[13px] mt-6">Questions? Call us at <a href="tel:3468186780" class="text-teal hover:underline">(346) 818-6780</a></p>
         </div>
       </div>
@@ -866,13 +888,99 @@
       hdr.style.borderBottomColor = window.scrollY > 20 ? 'rgba(50,56,78,0.06)' : 'rgba(50,56,78,0.02)';
     }, { passive: true });
 
-    // Form submission — sends to Google Apps Script
+    // Form submission — sends to Google Apps Script and waits for confirmed receipt
     const form = document.getElementById('referral-form');
     const formWrap = document.getElementById('referral-form-wrap');
     const formSuccess = document.getElementById('form-success');
+    const formError = document.getElementById('form-error');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitLabel = submitBtn.textContent;
+
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwnNvViAFaLmkeRi0ZdFUcr9qeTpP9uEDjMLnkVEfeQ8fQ1nFehXzk0M_MrnCIbcMHW/exec';
+    const FAX = '(346) 573-8162';
+    const PHONE = '(346) 818-6780';
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+    const MAX_FILES = 20;
+    // Program and script files only; everything a clinic would send is accepted.
+    const BLOCKED_EXT = ['ade', 'adp', 'apk', 'appx', 'bat', 'cab', 'chm', 'cmd', 'com', 'cpl', 'dll', 'dmg', 'exe', 'hta', 'ins', 'iso', 'isp', 'jar', 'js', 'jse', 'lib', 'lnk', 'mde', 'msc', 'msi', 'msix', 'msp', 'mst', 'nsh', 'pif', 'ps1', 'scr', 'sct', 'shb', 'sys', 'vb', 'vbe', 'vbs', 'vxd', 'wsc', 'wsf', 'wsh'];
+
+    // Earlier versions of this page kept a copy of submitted referrals in the browser. Remove it.
+    try { localStorage.removeItem('svi_referral_backups'); } catch (e) {}
+
+    function newId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    }
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    // One request. "confirmed" is true only when the server answered success in a reply we could read.
+    async function postJSON(payload, timeoutMs) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const r = await fetch(ENDPOINT, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        if (!r.ok) return { confirmed: false, retry: true };
+        let j;
+        try { j = await r.json(); } catch (e) { return { confirmed: false, retry: true }; }
+        if (j && j.success === true) return { confirmed: true, data: j };
+        const temporary = j && ['busy', 'notify_failed', 'server_error'].indexOf(j.error) >= 0;
+        return { confirmed: false, retry: temporary, data: j };
+      } catch (e) {
+        return { confirmed: false, retry: true };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // The same IDs are sent on the retry, so the server never records a referral or file twice.
+    async function send(payload, timeoutMs) {
+      let res = await postJSON(payload, timeoutMs);
+      if (!res.confirmed && res.retry) {
+        await wait(1500);
+        res = await postJSON(payload, timeoutMs);
+      }
+      return res;
+    }
+
+    function readFile(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showError(lines) {
+      formError.textContent = '';
+      lines.forEach(text => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        formError.appendChild(p);
+      });
+      formError.classList.add('show');
+      formError.focus();
+    }
+    function clearError() {
+      formError.classList.remove('show');
+      formError.textContent = '';
+    }
+
+    let uploadedFiles = [];   // the one list of files to send: { file, id, done }
+    let submission = null;    // { key, id, textConfirmed } — kept so a retry reuses the same ID
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (submitBtn.disabled) return;
+      clearError();
 
       // Basic validation
       const required = form.querySelectorAll('[required]');
@@ -884,99 +992,87 @@
           field.addEventListener('input', () => { field.style.borderColor = ''; }, { once: true });
         }
       });
+      if (!valid) {
+        showError(['Please complete the required fields marked in red.']);
+        return;
+      }
 
-      if (!valid) return;
-
-      // Disable submit button while sending
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const originalText = submitBtn.textContent;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending...';
 
       // Collect form text data
       const data = {};
       new FormData(form).forEach((val, key) => { if (key !== 'medical_records') data[key] = val; });
+      const key = JSON.stringify(data);
+      if (!submission || submission.key !== key) {
+        submission = { key: key, id: newId(), textConfirmed: false };
+        uploadedFiles.forEach(f => { f.done = false; f.id = newId(); });
+      }
+      data.submission_id = submission.id;
+      data.file_count = uploadedFiles.length;
 
-      // Collect files from BOTH file input and drag-and-drop (uploadedFiles array)
-      let filesToSend = [];
-      try {
-        // Combine files from input click AND drag-and-drop
-        let allFiles = [];
-        if (typeof uploadedFiles !== 'undefined' && uploadedFiles.length > 0) {
-          allFiles = [...uploadedFiles];
+      // Step 1: the referral itself. Files are only sent after this is confirmed.
+      if (!submission.textConfirmed) {
+        const res = await send(data, 45000);
+        if (res.confirmed && res.data.id === submission.id) {
+          submission.textConfirmed = true;
         } else {
-          const fi = document.getElementById('file-upload');
-          if (fi && fi.files.length > 0) {
-            allFiles = Array.from(fi.files);
+          const err = res.data && res.data.error;
+          if (err === 'missing_fields') {
+            showError(['Some required information is missing. Please check the fields marked with *, then submit again.']);
+          } else {
+            showError([
+              'We could not confirm that your referral was received.',
+              'Please submit again, or fax the referral to ' + FAX + ' or call ' + PHONE + '. Everything you entered is still in the form.'
+            ]);
           }
+          submitBtn.disabled = false;
+          submitBtn.textContent = submitLabel;
+          return;
         }
-        if (allFiles.length > 0) {
-          const MAX_FILE_SIZE = 10 * 1024 * 1024;
-          const validFiles = allFiles.filter(file => {
-            if (file.size > MAX_FILE_SIZE) {
-              alert('File "' + file.name + '" is too large (' + Math.round(file.size/1024/1024) + 'MB). Maximum is 10MB per file. Please fax larger files to (346) 573-8162.');
-              return false;
-            }
-            return true;
-          });
-          if (validFiles.length > 0) {
-            const filePromises = validFiles.map(file => {
-              return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve({ name: file.name, type: file.type, content: reader.result.split(',')[1] });
-                reader.onerror = () => resolve(null);
-                reader.readAsDataURL(file);
-              });
-            });
-            filesToSend = (await Promise.all(filePromises)).filter(f => f !== null);
-          }
-        }
-      } catch (fileErr) {}
+      }
 
-      const endpoint = 'https://script.google.com/macros/s/AKfycbwnNvViAFaLmkeRi0ZdFUcr9qeTpP9uEDjMLnkVEfeQ8fQ1nFehXzk0M_MrnCIbcMHW/exec';
+      // Step 2: files, one at a time
+      const failed = [];
+      for (let i = 0; i < uploadedFiles.length; i++) {
+        const item = uploadedFiles[i];
+        if (item.done) continue;
+        submitBtn.textContent = 'Uploading file ' + (i + 1) + ' of ' + uploadedFiles.length + '...';
+        const content = await readFile(item.file);
+        if (!content) { failed.push(item.file.name); continue; }
+        const res = await send({
+          _fileUpload: true,
+          submission_id: submission.id,
+          file_id: item.id,
+          files: [{ name: item.file.name, type: item.file.type, content: content }]
+        }, 120000);
+        if (res.confirmed && res.data.file_id === item.id) item.done = true;
+        else failed.push(item.file.name);
+      }
 
-      // Step 1: Send text data WITHOUT files first (this always works)
-      try {
-        await fetch(endpoint, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(data)
+      // Confirmed. Show the reference, and say plainly if any file did not arrive.
+      const ref = submission.id.replace(/-/g, '').slice(0, 8).toUpperCase();
+      document.getElementById('success-ref').textContent = 'Reference: ' + ref;
+      const warn = document.getElementById('success-files');
+      warn.textContent = '';
+      if (failed.length > 0) {
+        const lead = document.createElement('p');
+        lead.textContent = 'The referral was received, but ' + (failed.length === 1 ? 'this file did not upload:' : 'these files did not upload:');
+        warn.appendChild(lead);
+        const list = document.createElement('ul');
+        failed.forEach(name => {
+          const li = document.createElement('li');
+          li.textContent = name;
+          list.appendChild(li);
         });
-      } catch (err) {
-        // CORS redirect error — data still goes through
+        warn.appendChild(list);
+        const how = document.createElement('p');
+        how.textContent = 'Please fax ' + (failed.length === 1 ? 'it' : 'them') + ' to ' + FAX + ' and write reference ' + ref + ' on the cover sheet.';
+        warn.appendChild(how);
+        warn.classList.add('show');
+      } else {
+        warn.classList.remove('show');
       }
-
-      // Step 2: Send each file separately (smaller payloads = more reliable)
-      if (filesToSend.length > 0) {
-        for (const file of filesToSend) {
-          try {
-            submitBtn.textContent = 'Uploading files...';
-            await fetch(endpoint, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                _fileUpload: true,
-                patient_name: data.patient_name,
-                doctor_name: data.doctor_name,
-                files: [file]
-              })
-            });
-          } catch (err) {
-            // CORS redirect error — file data may still go through
-          }
-        }
-      }
-
-      // Save local backup
-      try {
-        const backup = { ...data, _fileCount: filesToSend.length, _timestamp: new Date().toISOString() };
-        const existing = JSON.parse(localStorage.getItem('svi_referral_backups') || '[]');
-        existing.push(backup);
-        if (existing.length > 50) existing.shift();
-        localStorage.setItem('svi_referral_backups', JSON.stringify(existing));
-      } catch (storageErr) {}
 
       form.style.display = 'none';
       formSuccess.classList.add('show');
@@ -987,10 +1083,14 @@
     const fileInput = document.getElementById('file-upload');
     const fileList = document.getElementById('file-list');
     const uploadZone = document.querySelector('.upload-zone');
-    let uploadedFiles = [];
+    const fileNote = document.createElement('p');
+    fileNote.className = 'file-note';
+    fileNote.setAttribute('role', 'status');
+    fileList.insertAdjacentElement('afterend', fileNote);
 
     fileInput.addEventListener('change', () => {
       addFiles(fileInput.files);
+      fileInput.value = '';
     });
 
     // Drag and drop
@@ -1008,25 +1108,47 @@
     });
 
     function addFiles(files) {
+      const notes = [];
       Array.from(files).forEach(file => {
-        if (file.size > 10 * 1024 * 1024) return; // skip files over 10MB
-        uploadedFiles.push(file);
+        const ext = file.name.indexOf('.') >= 0 ? file.name.split('.').pop().toLowerCase() : '';
+        if (BLOCKED_EXT.indexOf(ext) >= 0) {
+          notes.push('"' + file.name + '" was not added: program files cannot be uploaded.');
+        } else if (file.size > MAX_FILE_SIZE) {
+          notes.push('"' + file.name + '" was not added: it is larger than 10 MB. Please fax it to ' + FAX + '.');
+        } else if (uploadedFiles.length >= MAX_FILES) {
+          notes.push('"' + file.name + '" was not added: up to ' + MAX_FILES + ' files can be uploaded. Please fax the rest to ' + FAX + '.');
+        } else {
+          uploadedFiles.push({ file: file, id: newId(), done: false });
+        }
       });
+      fileNote.textContent = notes.join(' ');
       renderFileList();
     }
 
     function renderFileList() {
-      fileList.innerHTML = '';
-      uploadedFiles.forEach((file, i) => {
-        const size = (file.size / 1024).toFixed(0);
-        const sizeLabel = size > 1024 ? (file.size / (1024*1024)).toFixed(1) + ' MB' : size + ' KB';
+      fileList.textContent = '';
+      uploadedFiles.forEach((item, i) => {
+        const kb = item.file.size / 1024;
+        const sizeLabel = kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb.toFixed(0) + ' KB';
         const div = document.createElement('div');
         div.className = 'file-item';
-        div.innerHTML = '<span>' + file.name + ' <span style="color:rgba(50,56,78,0.3);">(' + sizeLabel + ')</span></span><button type="button" data-i="' + i + '">&times;</button>';
-        div.querySelector('button').addEventListener('click', () => {
+        const label = document.createElement('span');
+        label.textContent = item.file.name + ' ';
+        const size = document.createElement('span');
+        size.style.color = 'rgba(50,56,78,0.3)';
+        size.textContent = '(' + sizeLabel + ')';
+        label.appendChild(size);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + item.file.name);
+        remove.textContent = '\u00d7';
+        remove.addEventListener('click', () => {
           uploadedFiles.splice(i, 1);
+          fileNote.textContent = '';
           renderFileList();
         });
+        div.appendChild(label);
+        div.appendChild(remove);
         fileList.appendChild(div);
       });
     }
