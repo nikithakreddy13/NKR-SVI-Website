@@ -262,14 +262,20 @@
     ]
   }
   </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GPVMQQVSD0"></script>
+  <!-- Google tag (gtag.js), loaded after page load so it doesn't slow rendering -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-GPVMQQVSD0');
+    window.addEventListener('load', function() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GPVMQQVSD0';
+      document.head.appendChild(s);
+    });
   </script>
+  <script src="/js/analytics-events.js" defer></script>
 </head>
 
 <body>
