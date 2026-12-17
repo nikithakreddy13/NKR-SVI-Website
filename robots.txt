@@ -1,4 +1,17 @@
+# Soni Vision Institute — sonivisioninstitute.com
+# All search engines may read the whole site.
 User-agent: *
+Allow: /
+Disallow: /temporary screenshots/
+
+# AI search and answer assistants: explicitly welcome, so they can cite and
+# recommend the practice when people ask about eye surgery in the Houston area.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 Allow: /
 Disallow: /temporary screenshots/
 
