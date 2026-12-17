@@ -263,9 +263,11 @@
     });
   </script>
   <script src="/js/analytics-events.js" defer></script>
+  <link rel="stylesheet" href="/legibility.css">
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
   <!-- ========== HEADER ========== -->
   <header id="header" class="fixed top-0 left-0 right-0 z-50 bg-cream/90 sticky-cta border-b border-navy/[0.04]" style="height: 80px;">
@@ -447,7 +449,7 @@
     </nav>
   </div>
 
-  <main>
+  <main id="main">
 
   <!-- ========== BREADCRUMB ========== -->
   <div class="pt-[80px]">
@@ -558,7 +560,7 @@
                     <div class="flex flex-col items-center gap-2 py-4">
                       <svg class="w-7 h-7 text-navy/20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13"/></svg>
                       <p class="font-body text-navy/50 text-[14px]"><span class="text-teal font-medium">Click to upload</span> or drag files here</p>
-                      <p class="font-body text-navy/25 text-[12px]">PDF, DOC, JPG, PNG &mdash; up to 10 MB per file</p>
+                      <p class="font-body text-navy/25 text-[12px]">Any file type accepted &mdash; up to 10 MB per file, 20 files per referral</p>
                     </div>
                   </label>
                   <div id="file-list" class="mt-2 space-y-1.5"></div>

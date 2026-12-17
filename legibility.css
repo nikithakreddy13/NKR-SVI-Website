@@ -1,0 +1,83 @@
+/* Legibility layer — larger minimum text, stronger contrast, visible focus,
+   skip link and reduced-motion support. Loaded after styles.css.
+   It overrides sizes and colours set by utility classes, so the class names in the
+   HTML (for example text-[11px] or text-navy/50) no longer describe the rendered value.
+   Remove this file's <link> to return a page to its previous appearance. */
+
+/* ---- Minimum text size: nothing below 12px; small body copy at 15px ---- */
+html .text-\[9px\], html .text-\[9\.5px\], html .text-\[10px\], html .text-\[11px\] { font-size: 12px; }
+html .text-\[13px\], html .text-\[13\.5px\], html .text-\[14px\] { font-size: 15px; }
+html .text-sm { font-size: 15px; line-height: 1.5; }
+/* Spaced capital labels and buttons keep their size above the 12px floor */
+html .uppercase.text-\[13px\], html .uppercase.text-\[13\.5px\], html .uppercase.text-\[14px\] { font-size: 13px; }
+
+/* ---- Contrast on light backgrounds (cream, white, sand) ---- */
+html .text-navy\/25, html .text-navy\/30, html .text-navy\/40, html .text-navy\/50, html .text-navy\/60 { color: rgb(50 56 78 / 0.76); }
+html .text-navy\/45, html .text-navy\/55 { color: rgb(50 56 78 / 0.76); }
+html .text-navy\/70 { color: rgb(50 56 78 / 0.84); }
+html .text-ink\/55 { color: rgb(26 26 46 / 0.72); }
+html .text-teal\/60, html .text-teal\/70 { color: #357069; }
+html :is(.bg-ink, .bg-navy, .bg-navy-deep, .bg-navy-deep\/80, .on-dark) :is(.text-teal\/60, .text-teal\/70) { color: #6ab0a6; }
+/* Links inside articles: darker teal, underlined so they do not rely on colour alone */
+html .blog-body a { color: #357069; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html .text-ink\/40, html .text-ink\/50, html .text-ink\/60 { color: rgb(26 26 46 / 0.72); }
+html .text-teal, html .hover\:text-teal:hover { color: #357069; }
+/* Large display text is readable in the original brand teal, so it keeps it */
+html :is(h1, h2) .text-teal, html :is(h1, h2).text-teal, html .text-teal.text-\[48px\], html .text-teal.text-\[24px\] { color: #499188; }
+
+/* ---- Contrast on dark backgrounds (ink, navy) ---- */
+html .text-white\/20, html .text-white\/25, html .text-white\/30, html .text-white\/40,
+html .text-white\/35, html .text-white\/50, html .text-white\/55 { color: rgb(255 255 255 / 0.66); }
+html .text-white\/60 { color: rgb(255 255 255 / 0.82); }
+html .text-white\/70 { color: rgb(255 255 255 / 0.9); }
+html .hover\:text-white\/50:hover { color: rgb(255 255 255 / 0.95); }
+html :is(.bg-ink, .bg-navy, .bg-navy-deep, .bg-navy-deep\/80, .on-dark) .text-teal,
+html :is(.bg-ink, .bg-navy, .bg-navy-deep, .bg-navy-deep\/80, .on-dark) .hover\:text-teal:hover { color: #6ab0a6; }
+/* Light cards sitting inside a dark section go back to the light-background colour */
+html :is(.bg-ink, .bg-navy, .bg-navy-deep, .bg-navy-deep\/80, .on-dark) :is(.bg-white, .bg-cream, .bg-sand, .card-surface) .text-teal { color: #357069; }
+
+/* ---- Buttons: white text on teal needs the darker teal to be readable ---- */
+html .btn-primary, html .bg-teal { background-color: #357069; }
+
+/* ---- Keyboard focus ---- */
+html :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #357069; outline-offset: 3px; border-radius: 2px; }
+html :is(.bg-ink, .bg-navy, .bg-navy-deep, .on-dark) :is(a, button, summary):focus-visible { outline-color: #ffffff; }
+
+/* ---- Skip link ---- */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  padding: 12px 18px; border-radius: 8px;
+  background: #32384e; color: #ffffff;
+  font-family: 'Outfit', system-ui, sans-serif; font-size: 15px; font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .sr, .sr-left, .sr-right, .sr-scale, .sr-up { opacity: 1 !important; transform: none !important; }
+}
+
+/* ---- Header: keep phone number and buttons on one line ---- */
+#header a[href^="tel:"], #header .btn-ghost, #header .btn-primary { white-space: nowrap; }
+/* Small laptops and landscape tablets (1024–1339px): the full menu does not fit beside the
+   phone number and buttons, so use the menu button there and keep phone + booking visible. */
+@media (min-width: 1024px) and (max-width: 1339.98px) {
+  #header nav[aria-label="Main"] { display: none; }
+  #header .btn-ghost { display: none; }
+  #header nav[aria-label="Main"] + div { margin-left: auto; }
+  #header #mob-toggle { display: block; margin-left: 12px; }
+}
+/* Desktop header: keep every item on one line and make room for the larger text */
+@media (min-width: 1340px) {
+  #header nav[aria-label="Main"] { gap: 16px; margin-left: 20px; }
+  #header nav[aria-label="Main"] .nav-item { white-space: nowrap; letter-spacing: 0.06em; }
+  #header nav[aria-label="Main"] + div { gap: 12px; margin-left: 16px; }
+  #header .btn-ghost, #header .btn-primary { letter-spacing: 0.06em; padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---- Menu: keep the header (logo and close button) above the open menu ---- */
+#header { z-index: 60; }
