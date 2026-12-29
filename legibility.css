@@ -93,6 +93,17 @@ html :is(.bg-ink, .bg-navy, .bg-navy-deep, .on-dark) :is(a, button, summary):foc
 .in-brief__text { font-family: 'Outfit', system-ui, sans-serif; font-size: 17px; line-height: 1.7; color: #32384e; margin: 0; }
 @media (min-width: 768px) { .in-brief { padding-top: 56px; } .in-brief__card { padding: 32px 36px 32px 32px; } .in-brief__text { font-size: 18px; } }
 
+/* ---- Links inside sentences are underlined so they do not rely on colour alone.
+   Buttons and block-style links are excluded by class; the underline thickens on hover. ---- */
+html body :is(p, li, dd, td) > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary),
+html body h3 > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):not(.text-navy),
+html body :is(p, li, dd, td) :is(strong, em, b, i, span) > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary),
+html body main div > span > a.text-teal:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html body :is(p, li, dd, td) > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):hover,
+html body h3 > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):not(.text-navy):hover,
+html body :is(p, li, dd, td) :is(strong, em, b, i, span) > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):hover,
+html body main div > span > a.text-teal:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):hover { text-decoration-thickness: 2px; }
+
 /* ---- Mobile menu: once closed it is truly hidden, so keyboard and screen-reader users
    cannot land on its off-screen links. Slide timing still comes from each page's own rule. ---- */
 html #mob-nav { visibility: hidden; transition-property: transform, visibility; }
