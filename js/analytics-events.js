@@ -8,6 +8,7 @@
 
   // Where on the page a link sits, so reports can tell header vs. hero vs. footer clicks apart
   function locationOf(el) {
+    if (el.closest('.mobile-bar')) return 'mobile_bar';
     if (el.closest('#mob-nav')) return 'mobile_menu';
     if (el.closest('header')) return 'header';
     if (el.closest('footer')) return 'footer';

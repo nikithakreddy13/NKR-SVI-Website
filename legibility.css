@@ -92,3 +92,62 @@ html :is(.bg-ink, .bg-navy, .bg-navy-deep, .on-dark) :is(a, button, summary):foc
 .in-brief__label { font-family: 'Outfit', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #357069; margin: 0 0 10px; }
 .in-brief__text { font-family: 'Outfit', system-ui, sans-serif; font-size: 17px; line-height: 1.7; color: #32384e; margin: 0; }
 @media (min-width: 768px) { .in-brief { padding-top: 56px; } .in-brief__card { padding: 32px 36px 32px 32px; } .in-brief__text { font-size: 18px; } }
+
+/* ---- Mobile menu: once closed it is truly hidden, so keyboard and screen-reader users
+   cannot land on its off-screen links. Slide timing still comes from each page's own rule. ---- */
+html #mob-nav { visibility: hidden; transition-property: transform, visibility; }
+html #mob-nav.is-open { visibility: visible; transition-property: transform; }
+@media (prefers-reduced-motion: reduce) {
+  html #mob-nav, html #mob-nav.is-open, html #mob-nav * { transition-property: none; }
+}
+
+/* ---- Desktop dropdowns: closed with Escape (class set by js/a11y.js). Hidden at once so
+   its links cannot be reached while it fades. ---- */
+html .dropdown-wrap.dd-dismissed .dropdown-panel { opacity: 0; visibility: hidden; transform: translateY(6px) scale(0.98); transition: none; }
+
+/* ---- Keyboard focus and in-page links stop below the fixed header (80px) instead of under
+   it, and on phones above the Call/Book bar where a page has one. ---- */
+html { scroll-padding-top: 80px; }
+html .scroll-mt-24 { scroll-margin-top: 16px; }   /* FAQ category targets keep their 96px offset */
+@media (max-width: 1023.98px) { html:has(.mobile-bar) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---- Phone action bar: Call + Book, in reach on every page below the desktop breakpoint.
+   Markup sits just before #mob-nav on each page; js/mobile-bar.js adds/removes .is-away so the
+   bar steps aside while another booking button is on screen. ---- */
+.mobile-bar { display: none; }
+@media (max-width: 1023.98px) {
+  .mobile-bar {
+    display: flex; gap: 10px; align-items: stretch;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 54;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(250,249,246,0.97);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+    border-top: 1px solid rgba(50,56,78,0.08);
+    box-shadow: 0 -1px 2px rgba(50,56,78,0.04), 0 -8px 24px rgba(50,56,78,0.08), 0 -20px 48px rgba(30,34,51,0.06);
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease, visibility 0s linear 0s;
+  }
+  .mobile-bar.is-away {
+    transform: translateY(100%); opacity: 0; visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease, visibility 0s linear 0.4s;
+  }
+  .mobile-bar a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; border-radius: 9999px; white-space: nowrap;
+    font-family: 'Outfit', system-ui, sans-serif; font-size: 12.5px; font-weight: 600;
+    letter-spacing: 0.09em; text-transform: uppercase;
+  }
+  .mobile-bar__call { flex: 0 0 auto; padding: 0 20px; color: #32384e; }
+  .mobile-bar__book { flex: 1 1 auto; padding: 0 16px; }
+  .mobile-bar--call-only .mobile-bar__call { flex: 1 1 auto; }
+  /* Room at the end of the page so the bar never covers the last lines of the footer */
+  footer::after { content: ''; display: block; height: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  /* Menu open: the bar leaves the screen, the tab order and the accessibility tree */
+  body:has(#mob-nav.is-open) .mobile-bar { visibility: hidden; }
+}
+@media (max-width: 359.98px) {
+  .mobile-bar { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .mobile-bar a { letter-spacing: 0.05em; }
+  .mobile-bar__call { padding: 0 14px; }
+  .mobile-bar__book { padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .mobile-bar, .mobile-bar.is-away { transition: none; } }
