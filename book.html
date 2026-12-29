@@ -161,9 +161,6 @@
       border-color: #499188;
     }
 
-    /* Success */
-    .form-success { display: none; text-align: center; padding: 60px 20px; }
-    .form-success.show { display: block; }
   </style>
 
   <script type="application/ld+json">
@@ -652,50 +649,6 @@
     window.addEventListener('scroll', () => {
       hdr.style.borderBottomColor = window.scrollY > 20 ? 'rgba(50,56,78,0.06)' : 'rgba(50,56,78,0.02)';
     }, { passive: true });
-
-    // Phone auto-format
-    document.querySelectorAll('input[type="tel"]').forEach(input => {
-      input.addEventListener('input', (e) => {
-        let val = e.target.value.replace(/\D/g, '');
-        if (val.length > 10) val = val.slice(0, 10);
-        if (val.length >= 6) {
-          e.target.value = '(' + val.slice(0,3) + ') ' + val.slice(3,6) + '-' + val.slice(6);
-        } else if (val.length >= 3) {
-          e.target.value = '(' + val.slice(0,3) + ') ' + val.slice(3);
-        } else if (val.length > 0) {
-          e.target.value = '(' + val;
-        }
-      });
-    });
-
-    // Form submission
-    const form = document.getElementById('booking-form');
-    const formSuccess = document.getElementById('form-success');
-
-    if (form) form.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      const required = form.querySelectorAll('[required]');
-      let valid = true;
-      required.forEach(field => {
-        if (!field.value.trim()) {
-          field.style.borderColor = '#e74c3c';
-          valid = false;
-          field.addEventListener('input', () => { field.style.borderColor = ''; }, { once: true });
-          field.addEventListener('change', () => { field.style.borderColor = ''; }, { once: true });
-        }
-      });
-
-      if (!valid) {
-        const first = form.querySelector('[style*="border-color: rgb(231, 76, 60)"]');
-        if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      form.style.display = 'none';
-      formSuccess.classList.add('show');
-      window.scrollTo({ top: document.getElementById('booking-form-wrap').offsetTop - 120, behavior: 'smooth' });
-    });
 
     // Mobile nav section toggles
     document.querySelectorAll('.mob-section-toggle').forEach(btn => {
