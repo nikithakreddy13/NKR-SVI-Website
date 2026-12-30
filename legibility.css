@@ -20,6 +20,7 @@ html .text-teal\/60, html .text-teal\/70 { color: #357069; }
 html :is(.bg-ink, .bg-navy, .bg-navy-deep, .bg-navy-deep\/80, .on-dark) :is(.text-teal\/60, .text-teal\/70) { color: #6ab0a6; }
 /* Links inside articles: darker teal, underlined so they do not rely on colour alone */
 html .blog-body a { color: #357069; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+html .article-body a { color: #357069; }
 html .text-ink\/40, html .text-ink\/50, html .text-ink\/60 { color: rgb(26 26 46 / 0.72); }
 html .text-teal, html .hover\:text-teal:hover { color: #357069; }
 /* Large display text is readable in the original brand teal, so it keeps it */
@@ -103,6 +104,44 @@ html body :is(p, li, dd, td) > a:not(.inline-flex):not(.flex):not(.block):not(.i
 html body h3 > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):not(.text-navy):hover,
 html body :is(p, li, dd, td) :is(strong, em, b, i, span) > a:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):hover,
 html body main div > span > a.text-teal:not(.inline-flex):not(.flex):not(.block):not(.inline-block):not(.btn-primary):not(.btn-secondary):hover { text-decoration-thickness: 2px; }
+
+/* ---- Blog post banner: from tablet width up, the photo sits in a rounded 16:9 frame the width of
+   the article text instead of a short full-width strip that cut heads off. Phones and print keep
+   the original banner. ---- */
+@media screen and (min-width: 768px) {
+  html .post-banner { position: relative; width: min(760px, calc(100% - 40px)); max-height: max(300px, calc(100vh - 470px)) !important; min-height: 0 !important; aspect-ratio: 16 / 9; margin: 28px auto; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgb(50 56 78 / 0.06), 0 12px 32px rgb(50 56 78 / 0.10); }
+  html .post-banner > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* posts whose title sits on the photo keep the full 16:9 frame, so the title clears the faces */
+  html .post-banner:has(h1) { max-height: none !important; }
+  /* the frame is 16:9 but never so tall that the post title falls off a short laptop window,
+     and the title block shows at once rather than waiting for its scroll fade-in */
+  html body:has(.post-banner) .sr:has(> h1) { opacity: 1; transform: none; }
+  /* a photo with no title on it does not need the heavy darkening once framed (about 19% either way) */
+  html .post-banner:not(:has(h1)) > .bg-navy-deep\/55 { opacity: 0.35; }
+  html .post-banner:not(:has(h1)) > .bg-navy-deep\/30 { opacity: 0.63; }
+  /* per-photo framing so the head stays inside the frame even at its shortest (some posts set a
+     position inline, hence !important) */
+  html .post-banner > img[src$="/glaucoma-page.webp"] { object-position: center top !important; }
+  html .post-banner > img[src$="/presbyopia.webp"] { object-position: center top !important; }
+  html .post-banner > img[src$="/cataract-surgery.webp"] { object-position: center 28% !important; }
+  html .post-banner > img[src$="/vision-correction-surgery.webp"] { object-position: center 38% !important; }
+  html .post-banner > img[src$="/dr-reddy-patient-2.webp"] { object-position: center 15% !important; }
+  html .post-banner > img[src$="/dr-reddy-patient.webp"] { object-position: center 14% !important; }
+  html .post-banner > img[src$="/lasik.webp"] { object-position: center 14% !important; }
+  html .post-banner > img[src$="/lifestyle.webp"] { object-position: center 20% !important; }
+  html .post-banner > img[src$="/advanced-tech-lenses.webp"] { object-position: center 15% !important; }
+  /* this photo has a small mark in its bottom-right corner; a slight zoom from the top-left keeps it out of frame */
+  html .post-banner > img[src$="/advanced-tech-lenses.webp"] { transform: scale(1.07); transform-origin: 0 0; }
+  html .post-banner > img[src$="/lasik-photo.webp"] { object-position: center 18% !important; }
+  html .post-banner > img[src$="/dr-soni-clinic.webp"] { object-position: center 42% !important; }
+  html .post-banner > img[src$="/rss-patient-exam.webp"] { object-position: center 28% !important; }
+  html .post-banner > img[src$="/rss-patient-2.webp"] { object-position: center 30% !important; }
+  html .post-banner > img[src$="/imaging.webp"] { object-position: center 20% !important; }
+}
+
+/* ---- Slit-lamp photo: in narrow or tall slots keep the doctor (left of frame) in view ---- */
+@media screen { html img[src$="/dr-reddy-slit-lamp.webp"] { object-position: 25% center; } }
+@media screen and (max-width: 767.98px) { html .post-banner > img[src$="/dr-reddy-slit-lamp.webp"] { object-position: 40% center; } }
 
 /* ---- Mobile menu: once closed it is truly hidden, so keyboard and screen-reader users
    cannot land on its off-screen links. Slide timing still comes from each page's own rule. ---- */
