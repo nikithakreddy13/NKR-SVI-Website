@@ -101,4 +101,5 @@ The articles on this site are general patient education and are not a substitute
 
 - [Editorial Policy](https://sonivisioninstitute.com/editorial-policy.html): Learn about Soni Vision Institute's editorial standards. All medical content is written or reviewed by board-certified ophthalmologists.
 - [Privacy Policy](https://sonivisioninstitute.com/privacy.html): How the Soni Vision Institute website collects, uses and protects information from visitors, patients and referring doctors in Cypress, TX.
+- [Notice of Privacy Practices](https://sonivisioninstitute.com/notice-of-privacy-practices.html): Soni Vision Institute's HIPAA Notice of Privacy Practices, with Texas instructions for requesting medical records and filing a complaint.
 - [Accessibility](https://sonivisioninstitute.com/accessibility.html): Soni Vision Institute's commitment to a website and office that everyone can use, and how to reach us if you have trouble with any part of the site.

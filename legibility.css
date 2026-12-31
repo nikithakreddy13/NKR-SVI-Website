@@ -21,6 +21,11 @@ html :is(.bg-ink, .bg-navy, .bg-navy-deep, .bg-navy-deep\/80, .on-dark) :is(.tex
 /* Links inside articles: darker teal, underlined so they do not rely on colour alone */
 html .blog-body a { color: #357069; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 html .article-body a { color: #357069; }
+/* blog index: the lens-implant product shot sits whole on white instead of being cropped */
+html .blog-card-img[src$="/mfiol-hero.webp"] { object-fit: contain; background: #fff; padding: 18px; }
+/* blog index: keep the top of the head inside the card for these photos */
+html .blog-card-img:is([src$="/left.webp"],[src$="/right.webp"],[src$="/hyperopia.webp"],[src$="/presbyopia.webp"],[src$="/mfiol.webp"]) { object-position: 50% 0; }
+html .blog-card-img[src$="/prk.webp"] { object-position: 50% 15%; }
 html .text-ink\/40, html .text-ink\/50, html .text-ink\/60 { color: rgb(26 26 46 / 0.72); }
 html .text-teal, html .hover\:text-teal:hover { color: #357069; }
 /* Large display text is readable in the original brand teal, so it keeps it */
